@@ -17,7 +17,7 @@
   --lime: #a8e05a;
   --pass-cta: #6a2cf5;
   --pass-display: var(--font-pass-display), "Grotap", "Arial Narrow", sans-serif;
-  --pass-sans: var(--font-pass-sans), "DM Sans", system-ui, sans-serif;
+  --pass-sans: var(--font-pass-sans), "Inter", system-ui, sans-serif;
   --pass-dot: var(--font-pass-dot), "Doto", "DotGothic16", monospace;
   --pass-cta-font: var(--font-pass-cta), "Poppins", system-ui, sans-serif;
   --pass-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -67,9 +67,10 @@
   --pass-fit-scale: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  width: max-content;
+  align-items: stretch;
+  gap: 14px;
+  width: var(--pass-card-width);
+  max-width: var(--pass-card-width);
   overflow: visible;
   transform: scale(var(--pass-fit-scale));
   transform-origin: top left;
@@ -82,7 +83,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: max-content;
+  width: 100%;
   min-height: 0;
   overflow: visible;
   padding-block: 0;
@@ -97,6 +98,7 @@
   --tilt-y: 0deg;
   position: relative;
   z-index: 1;
+  width: 100%;
   overflow: visible;
   perspective: 1100px;
   transform-style: preserve-3d;
@@ -155,7 +157,7 @@
   height: auto;
   max-width: var(--pass-card-width);
   max-height: none;
-  padding: 20px 20px 24px;
+  padding: 20px 20px 14px;
   box-sizing: border-box;
   border-radius: 0;
   color: var(--ink-100);
@@ -172,13 +174,13 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
     inset 0 0 0 1.5px rgba(255, 255, 255, 0.12);
-  /* Ticket notches at 46% height */
+  /* Ticket notches near the advice band */
   -webkit-mask-image:
-    radial-gradient(circle 14px at -2px 46%, transparent 13.5px, #000 14px),
-    radial-gradient(circle 14px at calc(100% + 2px) 46%, transparent 13.5px, #000 14px);
+    radial-gradient(circle 14px at -2px 58%, transparent 13.5px, #000 14px),
+    radial-gradient(circle 14px at calc(100% + 2px) 58%, transparent 13.5px, #000 14px);
   mask-image:
-    radial-gradient(circle 14px at -2px 46%, transparent 13.5px, #000 14px),
-    radial-gradient(circle 14px at calc(100% + 2px) 46%, transparent 13.5px, #000 14px);
+    radial-gradient(circle 14px at -2px 58%, transparent 13.5px, #000 14px),
+    radial-gradient(circle 14px at calc(100% + 2px) 58%, transparent 13.5px, #000 14px);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
   opacity: 0;
@@ -287,10 +289,9 @@
   flex-direction: column;
   height: auto;
   min-height: 0;
-  gap: 0;
+  gap: 16px;
+  text-align: start;
 }
-
-/* Mid band lives in-flow via .pass-mascot-zone so tagline height pushes it down */
 
 /* —— Top row —— */
 .pass-top-row {
@@ -376,83 +377,75 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* —— Title —— */
-.pass-title-block {
+.pass-choice-pill {
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* —— Hero: persona title only; graddie sits in the mid band —— */
+.pass-hero {
   position: relative;
   z-index: 3;
-  margin-top: 12px;
-  margin-bottom: 0;
-  margin-inline: auto;
-  flex-shrink: 0;
-  max-width: 92%;
-  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  margin-block-start: 14px;
+  min-width: 0;
+}
+
+.pass-hero-title-only {
+  margin-block-end: 4px;
+}
+
+.pass-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pass-name-is {
+  margin: 0;
+  font-family: var(--pass-cta-font);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-200);
+  text-align: start;
 }
 
 .pass-headline {
   margin: 0;
   max-width: 100%;
+  height: auto;
   font-family: var(--pass-display);
-  font-size: 35px;
+  font-size: 28px;
   font-weight: 500;
   font-style: normal;
-  line-height: 1.22;
-  letter-spacing: 0.04em;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  text-align: center;
+  text-align: start;
   color: var(--ink-100);
-  text-wrap: balance;
 }
 
-.pass-tagline {
+.pass-graddie-band {
   position: relative;
-  z-index: 3;
-  margin: 10px 0 0;
-  max-width: 92%;
-  margin-inline: auto;
-  font-family: var(--pass-sans);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.35;
-  color: var(--ink-200);
-  text-align: center;
-  white-space: normal;
-  text-wrap: pretty;
-  overflow: visible;
-  text-shadow: 0 1px 12px rgba(27, 14, 74, 0.85);
-}
-
-.pass-tagline:empty {
-  display: none;
-  margin: 0;
-}
-
-/* —— Mascot —— */
-/* In-flow under title/tagline — gap grows automatically with wrapped text */
-.pass-mascot-zone {
-  position: relative;
-  flex: 0 0 auto;
-  width: 100%;
-  height: 108px;
-  margin-top: 16px;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  min-height: 97px;
+  margin-block: 4px 0;
   pointer-events: none;
-}
-
-/* Extra air when a subline is present (multi-line taglines need more clearance) */
-.pass-title-block:has(.pass-tagline:not(:empty)) + .pass-mascot-zone {
-  margin-top: 24px;
 }
 
 .pass-mascot-glow {
   position: absolute;
-  left: 50%;
-  top: 52%;
-  width: 42%;
-  height: 48%;
-  transform: translate(-50%, -50%);
+  inset: 12% 22%;
   border-radius: 50%;
   background:
     radial-gradient(
@@ -461,28 +454,259 @@
       rgba(148, 97, 253, 0.32) 38%,
       transparent 70%
     );
-  filter: blur(22px);
+  filter: blur(18px);
   pointer-events: none;
 }
 
 .pass-mascot {
   position: relative;
   z-index: 1;
-  width: 28%;
+  width: 100%;
   height: 100%;
   object-fit: contain;
-  /* Pin art to top so CSS margin-top is the real tagline→mascot gap */
   object-position: center top;
   filter:
     drop-shadow(0 0 14px rgba(190, 153, 255, 0.35))
     drop-shadow(0 10px 24px rgba(27, 14, 74, 0.45));
 }
 
-/* Never-Settler art has extra top padding — scale in-band, keep top-aligned */
+.pass-mascot-featured {
+  width: min(136px, 42%);
+  height: auto;
+  max-height: 122px;
+  object-position: center center;
+}
+
 .pass-mascot.is-never-settler {
   object-position: center top;
-  transform: translateX(-6px) scale(1.15);
-  width: 28%;
+  transform: translateX(-4px) scale(1.12);
+}
+
+/* —— Sections (chips + advice) —— */
+.pass-section {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  text-align: start;
+}
+
+.pass-section-label {
+  margin: 0;
+  font-family: var(--pass-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--ink-300);
+  text-align: start;
+}
+
+.pass-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+  min-width: 0;
+  width: 100%;
+}
+
+.pass-chip {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  box-sizing: border-box;
+  font-family: var(--pass-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink-100);
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+.pass-section-advice {
+  padding-block-start: 16px;
+  border-block-start: 1px dotted rgba(255, 255, 255, 0.28);
+}
+
+.pass-section-advice-roomy {
+  flex: 1 1 auto;
+  gap: 16px;
+  padding-block: 12px 6px;
+  min-height: 0;
+}
+
+.pass-opener {
+  margin: 0 0 2px;
+  font-family: var(--pass-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.5px;
+  color: var(--ink-200);
+  opacity: 0.72;
+  text-align: start;
+  text-wrap: pretty;
+}
+
+.pass-advice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  flex: 1 1 auto;
+}
+
+.pass-advice-item {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.pass-advice-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block-start: 2px;
+  min-height: 100%;
+}
+
+.pass-advice-index {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(198, 170, 255, 0.55);
+  background: rgba(148, 97, 253, 0.18);
+  font-family: var(--pass-sans);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: rgba(232, 220, 255, 0.88);
+}
+
+/* 1 brightest → 3 softest purple rail */
+.pass-advice-item:nth-child(1) .pass-advice-index {
+  border-color: rgba(232, 220, 255, 0.95);
+  background: rgba(190, 153, 255, 0.32);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(190, 153, 255, 0.45);
+}
+
+.pass-advice-item:nth-child(2) .pass-advice-index {
+  border-color: rgba(198, 170, 255, 0.7);
+  background: rgba(148, 97, 253, 0.2);
+  color: rgba(232, 220, 255, 0.92);
+  box-shadow: 0 0 8px rgba(190, 153, 255, 0.22);
+}
+
+.pass-advice-item:nth-child(3) .pass-advice-index {
+  border-color: rgba(198, 170, 255, 0.42);
+  background: rgba(148, 97, 253, 0.1);
+  color: rgba(220, 200, 255, 0.72);
+  box-shadow: none;
+}
+
+.pass-advice-stem {
+  flex: 1 1 auto;
+  width: 2px;
+  min-height: 22px;
+  margin-block-start: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(198, 170, 255, 0.45) 0%,
+    rgba(198, 170, 255, 0.16) 100%
+  );
+}
+
+.pass-advice-item:nth-child(1) .pass-advice-stem {
+  background: linear-gradient(
+    180deg,
+    rgba(232, 220, 255, 0.9) 0%,
+    rgba(198, 170, 255, 0.4) 100%
+  );
+}
+
+.pass-advice-item:nth-child(2) .pass-advice-stem {
+  background: linear-gradient(
+    180deg,
+    rgba(198, 170, 255, 0.5) 0%,
+    rgba(198, 170, 255, 0.18) 100%
+  );
+}
+
+.pass-advice-item:last-child .pass-advice-stem {
+  display: none;
+}
+
+.pass-advice-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding-block-end: 22px;
+}
+
+.pass-advice-item:last-child .pass-advice-copy {
+  padding-block-end: 4px;
+}
+
+.pass-advice-good {
+  margin: 0;
+  font-family: var(--pass-sans);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -1px;
+  color: var(--ink-100);
+  text-align: start;
+  text-wrap: pretty;
+}
+
+.pass-closer {
+  margin: 8px 0 0;
+  font-family: var(--pass-sans);
+  font-size: 14px;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.4;
+  letter-spacing: -0.5px;
+  color: var(--ink-200);
+  opacity: 0.72;
+  text-align: start;
+}
+
+.pass-issued {
+  margin: 8px 0 0;
+  padding-block-start: 8px;
+  border-block-start: 1px dashed rgba(227, 208, 252, 0.5);
+  font-family: var(--pass-dot);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: rgb(227, 208, 252);
+  text-align: start;
 }
 
 /* —— Details ——
@@ -680,41 +904,36 @@
 }
 
 /* —— Enter animations —— */
-.pass-screen.is-ready .pass-headline,
-.pass-screen.is-ready .pass-tagline {
+.pass-screen.is-ready .pass-name-is,
+.pass-screen.is-ready .pass-headline {
   animation: pass-fade-up 520ms var(--pass-ease) both;
 }
 
-.pass-screen.is-ready .pass-tagline {
-  animation-delay: 80ms;
+.pass-screen.is-ready .pass-headline {
+  animation-delay: 60ms;
 }
 
 .pass-screen.is-ready .pass-mascot {
-  animation: pass-mascot-in 700ms var(--pass-ease) 120ms both;
+  animation: pass-mascot-in 700ms var(--pass-ease) 100ms both;
 }
 
-.pass-screen.is-ready .pass-details .pass-detail-row:first-child .pass-detail-value {
-  /* fade/slide only — clip-path write-on fights line-clamp on long names */
-  animation: pass-fade-up 500ms var(--pass-ease) 220ms both;
+.pass-screen.is-ready .pass-section {
+  animation: pass-fade-up 480ms var(--pass-ease) 180ms both;
 }
 
-.pass-screen.is-ready .pass-name-line {
-  transform-origin: center center;
-  animation: pass-underline 480ms var(--pass-ease) 420ms both;
+.pass-screen.is-ready .pass-section-advice {
+  animation-delay: 260ms;
 }
 
-.pass-screen.is-ready .pass-detail-pair {
-  animation: pass-fade-up 480ms var(--pass-ease) 320ms both;
-}
-
-.pass-screen.is-ready .pass-pill {
+.pass-screen.is-ready .pass-chip {
   animation: pass-pill-pop 520ms var(--pass-ease) both;
 }
 
-.pass-screen.is-ready .pass-pill:nth-child(1) { animation-delay: 380ms; }
-.pass-screen.is-ready .pass-pill:nth-child(2) { animation-delay: 440ms; }
-.pass-screen.is-ready .pass-pill:nth-child(3) { animation-delay: 500ms; }
-.pass-screen.is-ready .pass-pill:nth-child(4) { animation-delay: 560ms; }
+.pass-screen.is-ready .pass-chip:nth-child(1) { animation-delay: 220ms; }
+.pass-screen.is-ready .pass-chip:nth-child(2) { animation-delay: 280ms; }
+.pass-screen.is-ready .pass-chip:nth-child(3) { animation-delay: 340ms; }
+.pass-screen.is-ready .pass-chip:nth-child(4) { animation-delay: 400ms; }
+.pass-screen.is-ready .pass-chip:nth-child(5) { animation-delay: 460ms; }
 
 /* Export mode — screenshot-friendly (transparent canvas, embeddable fonts) */
 .pass-screen:has(.pass-card.is-exporting) .pass-fit-scaler {
@@ -732,7 +951,7 @@
   filter: none !important;
   /* Keep real faces: Grotap display + Poppins UI (OTF served via export fetchFn) */
   --pass-display: var(--font-pass-display), "Grotap", "Arial Narrow", system-ui, sans-serif;
-  --pass-sans: var(--font-pass-sans), "DM Sans", system-ui, sans-serif;
+  --pass-sans: var(--font-pass-sans), "Inter", system-ui, sans-serif;
   --pass-cta-font: var(--font-pass-cta), "Poppins", system-ui, sans-serif;
   --pass-dot: var(--font-pass-dot), "Doto", ui-monospace, monospace;
 }
@@ -745,13 +964,13 @@
 }
 
 /* Keep sans UI text on Poppins; headline stays on Grotap via --pass-display */
-.pass-card.is-exporting .pass-detail-value,
-.pass-card.is-exporting .pass-detail-label,
-.pass-card.is-exporting .pass-tagline,
-.pass-card.is-exporting .pass-pill,
-.pass-card.is-exporting .pass-brand-pass,
-.pass-card.is-exporting .pass-member-no,
-.pass-card.is-exporting .pass-footer-note {
+.pass-card.is-exporting .pass-opener,
+.pass-card.is-exporting .pass-section-label,
+.pass-card.is-exporting .pass-choice-pill,
+.pass-card.is-exporting .pass-advice-good,
+.pass-card.is-exporting .pass-closer,
+.pass-card.is-exporting .pass-issued,
+.pass-card.is-exporting .pass-member-no {
   font-family: var(--font-pass-cta), "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
 }
 
@@ -760,7 +979,7 @@
 }
 
 .pass-card.is-exporting .pass-glass,
-.pass-card.is-exporting .pass-pill {
+.pass-card.is-exporting .pass-chip {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   background: var(--glass-fill-strong);
@@ -775,18 +994,27 @@
   transform: none !important;
 }
 
-/* CTA dock — full content width like landing; padding-top grows on tall phones */
+/* CTA dock — locked to Pass card width inside the same fit scaler */
 .pass-actions {
   flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: var(--pass-card-width);
+  max-width: var(--pass-card-width);
+  margin: 0;
+  padding: 4px 0 0;
+  box-sizing: border-box;
+}
+
+.pass-actions-row {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 10px;
   width: 100%;
-  max-width: 100%;
-  margin: 0;
-  padding: 12px 0 0;
-  box-sizing: border-box;
+  min-width: 0;
 }
 
 .pass-primary {
@@ -1152,6 +1380,6 @@
   }
 
   .pass-headline {
-    font-size: 46px;
+    font-size: 28px;
   }
 }

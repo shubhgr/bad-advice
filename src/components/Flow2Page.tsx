@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Flow2AfterAdvice from "@/components/Flow2AfterAdvice";
+import type { AdviceChoice } from "@/lib/quiz-prompt-inputs";
 import type { Course, UserResponses } from "@/lib/types";
 import type { PassPersonalityId } from "@/lib/pass-card";
 
@@ -76,6 +77,8 @@ export default function Flow2Page({ programs }: { programs: Course[] }) {
   const [step, setStep] = useState<FlowStep>("bad-advice");
   const [previewResponses, setPreviewResponses] =
     useState<UserResponses | null>(null);
+  const [adviceChoice, setAdviceChoice] =
+    useState<AdviceChoice>("wants_better");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -134,13 +137,28 @@ export default function Flow2Page({ programs }: { programs: Course[] }) {
                     Sounds terrible, right? I know.
                   </p>
 
-                  <button
-                    type="button"
-                    onClick={() => setStep("after-advice")}
-                    className="btn-accent"
-                  >
-                    See my report card
-                  </button>
+                  <div className="advice-cta-stack">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAdviceChoice("wants_better");
+                        setStep("after-advice");
+                      }}
+                      className="btn-accent"
+                    >
+                      No, I need better advice
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAdviceChoice("satisfied");
+                        setStep("after-advice");
+                      }}
+                      className="btn-text-cta"
+                    >
+                      Yes Satisfied !
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -153,6 +171,8 @@ export default function Flow2Page({ programs }: { programs: Course[] }) {
               programs={programs}
               trackLocation="flow-2"
               responses={previewResponses}
+              choice={adviceChoice}
+              reportCard={null}
             />
           )}
         </main>

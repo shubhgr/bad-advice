@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Inter } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
@@ -27,11 +28,9 @@ const grotap = localFont({
   display: "swap",
 });
 
-const dmSans = localFont({
-  src: [
-    { path: "../fonts/dm-sans/500.ttf", weight: "500", style: "normal" },
-    { path: "../fonts/dm-sans/600.ttf", weight: "600", style: "normal" },
-  ],
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
   variable: "--font-pass-sans",
   display: "swap",
 });
@@ -71,7 +70,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable} ${caveat.variable} ${grotap.variable} ${dmSans.variable} ${doto.variable} ${poppins.variable} h-full antialiased bg-background`}
+      className={`${GeistSans.variable} ${GeistMono.variable} ${caveat.variable} ${grotap.variable} ${inter.variable} ${doto.variable} ${poppins.variable} h-full antialiased bg-background`}
     >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
