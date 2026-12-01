@@ -146,7 +146,7 @@ export default function Flow2Page({ programs }: { programs: Course[] }) {
                       }}
                       className="btn-accent"
                     >
-                      See my report card
+                      No, I need better advice
                     </button>
                     <button
                       type="button"

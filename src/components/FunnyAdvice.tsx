@@ -41,7 +41,7 @@ export default function FunnyAdvice({
             >
               {isLoadingRecommendations
                 ? "Please wait..."
-                : "See my report card"}
+                : "No, I need better advice"}
             </button>
             <button
               type="button"

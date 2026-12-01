@@ -126,7 +126,7 @@ export default function FinalTestPage({ programs }: { programs: Course[] }) {
                     onClick={() => setShowGoodAdvice(true)}
                     className="btn-accent"
                   >
-                    See my report card
+                    No, I need better advice
                   </button>
                 </div>
               </div>
