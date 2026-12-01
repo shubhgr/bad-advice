@@ -7,6 +7,11 @@ import Flow2AfterAdvice from "@/components/Flow2AfterAdvice";
 import GettingAdvice from "@/components/GettingAdvice";
 import Questionnaire from "@/components/Questionnaire";
 import Disclaimer from "@/components/Disclaimer";
+import type { AdviceChoice } from "@/lib/quiz-prompt-inputs";
+import {
+  isReportCardCopy,
+  type ReportCardCopy,
+} from "@/lib/report-card";
 import { Course, UserResponses } from "@/lib/types";
 import { captureTrackingFromLocation } from "@/lib/utm";
 
@@ -27,6 +32,9 @@ export default function BadAdviceApp() {
   const [aspirationalHeading, setAspirationalHeading] = useState("");
   const [recommendations, setRecommendations] = useState<Course[]>([]);
   const [isLoadingGoodAdvice, setIsLoadingGoodAdvice] = useState(false);
+  const [adviceChoice, setAdviceChoice] =
+    useState<AdviceChoice>("wants_better");
+  const [reportCard, setReportCard] = useState<ReportCardCopy | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -76,10 +84,14 @@ export default function BadAdviceApp() {
     }
   }
 
-  async function handleWantRealAdvice() {
+  async function handleWantRealAdvice(
+    choice: AdviceChoice = "wants_better",
+  ) {
     if (!responses || !advice) return;
 
     setError("");
+    setAdviceChoice(choice);
+    setReportCard(null);
     setIsLoadingGoodAdvice(true);
     setStep("getting-good-advice");
 
@@ -95,7 +107,11 @@ export default function BadAdviceApp() {
           fetch("/api/good-advice", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ responses, badAdvice: advice }),
+            body: JSON.stringify({
+              responses,
+              badAdvice: advice,
+              choice,
+            }),
             signal: controller.signal,
           }),
           fetch("/api/recommendations", {
@@ -117,6 +133,7 @@ export default function BadAdviceApp() {
 
       setGoodAdvice(data.advice);
       setAspirationalHeading(data.aspirationalHeading || "");
+      setReportCard(isReportCardCopy(data) ? data : null);
       setRecommendations(recData.recommendations || []);
       setStep("flow-2");
     } catch (err) {
@@ -199,6 +216,8 @@ export default function BadAdviceApp() {
               programs={recommendations}
               trackLocation="main-flow-2"
               responses={responses}
+              choice={adviceChoice}
+              reportCard={reportCard}
             />
           )}
         </main>

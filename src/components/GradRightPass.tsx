@@ -2,17 +2,32 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import Image from "next/image";
 import { useAppStoreUrl } from "@/hooks/useAppStoreUrl";
 import { trackAppDownloadClick } from "@/lib/track";
 import {
   buildPassFromResponses,
-  buildPassTraits,
-  getPassPersonalityMascot,
   type PassMascotGender,
-  type PassTraitIcon,
 } from "@/lib/pass-card";
+import {
+  choiceBadgeLabel,
+  fallbackReportCard,
+  type ReportCardCopy,
+} from "@/lib/report-card";
+import { buildResultFromResponses } from "@/lib/result-card";
+import {
+  issuedStampLabel,
+  type AdviceChoice,
+} from "@/lib/quiz-prompt-inputs";
 import type { UserResponses } from "@/lib/types";
+
+const PERSONA_TITLE_CAPS: Record<string, string> = {
+  "certified-overthinker": "THE CERTIFIED OVERTHINKER",
+  "certified-yapper": "THE CERTIFIED YAPPER",
+  "the-never-settler": "THE NEVER-SETTLER",
+  "the-thorough-planner": "THE THOROUGH PLANNER",
+  "the-impulsive-one": "THE IMPULSIVE ONE",
+  "the-free-spirit": "THE FREE SPIRIT",
+};
 
 const EXPORT_SCALE = 2;
 const ASSET = "/images/pass/figma";
@@ -98,58 +113,16 @@ function trackPassEvent(event: string, extras: Record<string, unknown> = {}) {
   }
 }
 
-function TraitIcon({ type }: { type: PassTraitIcon }) {
-  const common = {
-    className: "pass-pill-icon",
-    viewBox: "0 0 24 24",
-    fill: "none",
-    "aria-hidden": true as const,
-  };
-  const stroke = {
-    stroke: "currentColor",
-    strokeWidth: 1.5,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-  };
-
-  if (type === "lightning") {
-    return (
-      <svg {...common}>
-        <path d="M13 2 4 14h7l-1 8 10-13h-7l1-7Z" {...stroke} />
-      </svg>
-    );
-  }
-  if (type === "search") {
-    return (
-      <svg {...common}>
-        <circle cx="11" cy="11" r="6.5" {...stroke} />
-        <path d="m16 16 4.5 4.5" {...stroke} />
-      </svg>
-    );
-  }
-  if (type === "tabs") {
-    return (
-      <svg {...common}>
-        <rect x="3" y="6" width="14" height="12" rx="2" {...stroke} />
-        <path d="M7 6V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-1" {...stroke} />
-      </svg>
-    );
-  }
-  return (
-    <svg {...common}>
-      <path d="M5 14c4-1 6-4 7-9 2 5 5 7 9 8-5 1-8 4-9 9-1-5-3-7-7-8Z" {...stroke} />
-    </svg>
-  );
-}
-
 function useFitText(
   ref: React.RefObject<HTMLElement | null>,
   {
     maxPx,
     minPx,
+    maxLines = 2,
   }: {
     maxPx: number;
     minPx: number;
+    maxLines?: number;
   },
 ) {
   useLayoutEffect(() => {
@@ -163,9 +136,21 @@ function useFitText(
         await document.fonts.ready.catch(() => undefined);
         const node = ref.current;
         if (!node) return;
+
         let size = maxPx;
         node.style.fontSize = `${size}px`;
-        while (size > minPx && node.scrollWidth > node.clientWidth + 1) {
+
+        const lineHeightPx = () => {
+          const raw = getComputedStyle(node).lineHeight;
+          const parsed = parseFloat(raw);
+          if (Number.isFinite(parsed) && raw !== "normal") return parsed;
+          return size * 1.08;
+        };
+
+        while (size > minPx) {
+          const tooWide = node.scrollWidth > node.clientWidth + 1;
+          const tooTall = node.scrollHeight > lineHeightPx() * maxLines + 2;
+          if (!tooWide && !tooTall) break;
           size -= 1;
           node.style.fontSize = `${size}px`;
         }
@@ -175,11 +160,12 @@ function useFitText(
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
+    if (el.parentElement) ro.observe(el.parentElement);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [ref, maxPx, minPx]);
+  }, [ref, maxPx, minPx, maxLines]);
 }
 
 function CountUpNo({ value }: { value: string }) {
@@ -209,12 +195,16 @@ interface GradRightPassProps {
   trackLocation?: string;
   mascotGender?: PassMascotGender;
   responses?: UserResponses | null;
+  choice?: AdviceChoice;
+  reportCard?: ReportCardCopy | null;
 }
 
 export default function GradRightPass({
   trackLocation = "flow-2",
   mascotGender = "female",
   responses = null,
+  choice = "wants_better",
+  reportCard = null,
 }: GradRightPassProps) {
   const appStoreUrl = useAppStoreUrl();
   const cardRef = useRef<HTMLElement>(null);
@@ -222,9 +212,7 @@ export default function GradRightPass({
   const titleRef = useRef<HTMLHeadingElement>(null);
   const fitViewportRef = useRef<HTMLDivElement>(null);
   const fitScalerRef = useRef<HTMLDivElement>(null);
-  const actionsRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
-  const [ctaPadTop, setCtaPadTop] = useState(12);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [exporting, setExporting] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -243,29 +231,37 @@ export default function GradRightPass({
   const gyroCurrentRef = useRef({ x: 0, y: 0 });
   const sharePanelRef = useRef<HTMLDivElement>(null);
 
-  const pass = buildPassFromResponses(responses);
-  const traits = buildPassTraits(pass);
-  const mascotSrc =
-    getPassPersonalityMascot(pass.personalityTitle) ?? `${ASSET}/mascot-blob.svg`;
+  const result = buildResultFromResponses(responses);
+  const pass = buildPassFromResponses(responses ?? undefined);
+  const mascotSrc = result.mascotSrc || `${ASSET}/mascot-blob.svg`;
+  const badgeLabel = choiceBadgeLabel(choice);
+  const personalityId = result.personalityId ?? "certified-overthinker";
+  const cardCopy =
+    reportCard ??
+    fallbackReportCard(personalityId, result.name, choice);
+  const titleDisplay =
+    PERSONA_TITLE_CAPS[personalityId] ??
+    (pass.personalityTitle || result.headline).toUpperCase();
+  const [issuedLabel, setIssuedLabel] = useState("Issued at GradRight");
+  const adviceSteps = [cardCopy.step_1, cardCopy.step_2, cardCopy.step_3];
   void mascotGender;
 
-  useFitText(titleRef, { maxPx: 35, minPx: 26 });
-  // Mission/Match stay fixed 14px Poppins Semibold — no fit-text shrink
+  useEffect(() => {
+    setIssuedLabel(issuedStampLabel());
+  }, []);
 
-  // Scale the Pass card into the flex slot above the CTA dock.
-  // Tall phones: scale UP (capped) + grow CTA padding. Short phones: scale DOWN.
+  useFitText(titleRef, { maxPx: 28, minPx: 22, maxLines: 2 });
+
+  // Scale card + CTAs as one unit so their widths stay locked together.
   useLayoutEffect(() => {
     const screen = fitViewportRef.current?.closest(".pass-screen") as HTMLElement | null;
     const viewport = fitViewportRef.current;
     const scaler = fitScalerRef.current;
-    const actions = actionsRef.current;
-    if (!screen || !viewport || !scaler || !actions) return;
+    if (!screen || !viewport || !scaler) return;
 
     let raf = 0;
     const MIN_SCALE = 0.55;
     const MAX_SCALE = 1.22;
-    const MIN_CTA_PAD = 12;
-    const MAX_CTA_PAD = 48;
 
     const applyFit = () => {
       cancelAnimationFrame(raf);
@@ -274,31 +270,24 @@ export default function GradRightPass({
           scaler.style.marginRight = "";
           scaler.style.marginBottom = "";
           scaler.style.setProperty("--pass-fit-scale", "1");
-          actions.style.paddingTop = `${MIN_CTA_PAD}px`;
           setFitScale(1);
-          setCtaPadTop(MIN_CTA_PAD);
           screen.classList.remove("is-scrollable");
           return;
         }
 
-        // Measure at min CTA pad + natural card size
-        actions.style.paddingTop = `${MIN_CTA_PAD}px`;
         scaler.style.marginRight = "0px";
         scaler.style.marginBottom = "0px";
         scaler.style.setProperty("--pass-fit-scale", "1");
         void scaler.offsetWidth;
-        void actions.offsetHeight;
 
         const naturalW = Math.max(1, scaler.offsetWidth);
         const naturalH = Math.max(1, scaler.offsetHeight);
-        const availW = Math.max(1, screen.clientWidth);
-        const dockH = Math.max(1, actions.offsetHeight);
-        // Card budget = screen minus CTA dock (stable; avoids pad/scale feedback loop)
-        const cardBudget = Math.max(1, screen.clientHeight - dockH);
+        const availW = Math.max(1, viewport.clientWidth);
+        const availH = Math.max(1, viewport.clientHeight);
 
         const next = Math.max(
           MIN_SCALE,
-          Math.min(MAX_SCALE, availW / naturalW, cardBudget / naturalH),
+          Math.min(MAX_SCALE, availW / naturalW, availH / naturalH),
         );
         const rounded = Math.round(next * 1000) / 1000;
 
@@ -306,17 +295,11 @@ export default function GradRightPass({
         scaler.style.marginRight = `${naturalW * (rounded - 1)}px`;
         scaler.style.marginBottom = `${naturalH * (rounded - 1)}px`;
 
-        const fittedH = naturalH * rounded;
-        const slack = Math.max(0, cardBudget - fittedH);
-        const pad = Math.round(
-          Math.min(MAX_CTA_PAD, Math.max(MIN_CTA_PAD, MIN_CTA_PAD + slack * 0.55)),
-        );
-        actions.style.paddingTop = `${pad}px`;
-
         setFitScale(rounded);
-        setCtaPadTop(pad);
-
-        screen.classList.toggle("is-scrollable", fittedH > cardBudget + 1);
+        screen.classList.toggle(
+          "is-scrollable",
+          naturalH * rounded > availH + 1,
+        );
       });
     };
 
@@ -333,7 +316,7 @@ export default function GradRightPass({
       ro.disconnect();
       window.removeEventListener("resize", applyFit);
     };
-  }, [exporting, ready, pass.personalityTitle, pass.name, pass.mission, pass.match]);
+  }, [exporting, ready, result.headline, result.name, result.personalityId]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -600,7 +583,7 @@ export default function GradRightPass({
   }
 
   function shareMessage() {
-    return `I'm a ${pass.personalityTitle} on GradRight Pass — check yours: ${shareResultUrl()}`;
+    return `${result.name} is ${result.headline} on GradRight Pass — check yours: ${shareResultUrl()}`;
   }
 
   async function exportPassPng() {
@@ -688,7 +671,7 @@ export default function GradRightPass({
       }
 
       const slug =
-        pass.personalityTitle
+        (result.personalityId || result.headline)
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-|-$/g, "") || "card";
@@ -788,8 +771,6 @@ export default function GradRightPass({
             ? "Couldn’t save image — try again"
             : null;
 
-  const titleLines = splitTitle(pass.personalityTitle);
-
   return (
     <div className={`pass-screen${ready ? " is-ready" : ""}`}>
       <div className="pass-fit-viewport" ref={fitViewportRef}>
@@ -833,7 +814,7 @@ export default function GradRightPass({
           <article
             ref={cardRef}
             className={`pass-card${exporting ? " is-exporting" : ""}`}
-            aria-label={`Your GradRight pass: ${pass.personalityTitle}`}
+            aria-label={`${badgeLabel} report for ${result.name}`}
           >
             <div className="pass-mesh" aria-hidden="true" />
             <div className="pass-dots" aria-hidden="true" />
@@ -841,42 +822,31 @@ export default function GradRightPass({
 
             <div className="pass-inner">
               <div className="pass-top-row">
-                <span className="pass-glass pass-brand-pill">
-                  <Image
-                    src="/gradright-logo.svg"
-                    alt="GradRight"
-                    width={78}
-                    height={18}
-                    className="pass-brand-logo"
-                    priority
-                  />
-                  <span className="pass-brand-pass">Pass</span>
+                <span className="pass-glass pass-choice-pill">
+                  {badgeLabel}
                 </span>
                 <div className="pass-member">
-                  <CountUpNo value={pass.memberNo} />
+                  <CountUpNo value={result.memberNo} />
                 </div>
               </div>
 
-              <div className="pass-title-block">
-                <h1 ref={titleRef} className="pass-headline">
-                  {titleLines.map((line, i) => (
-                    <span key={line}>
-                      {i > 0 ? <br /> : null}
-                      {line}
-                    </span>
-                  ))}
-                </h1>
-                <p className="pass-tagline">{pass.tagline}</p>
+              <div className="pass-hero pass-hero-title-only">
+                <div className="pass-hero-copy">
+                  <p className="pass-name-is">{result.name} is</p>
+                  <h1 ref={titleRef} className="pass-headline">
+                    {titleDisplay}
+                  </h1>
+                </div>
               </div>
 
-              <div className="pass-mascot-zone">
-                <div className="pass-mascot-glow" aria-hidden="true" />
+              <div className="pass-graddie-band" aria-hidden="true">
+                <div className="pass-mascot-glow" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={mascotSrc}
-                  alt="GradRight pass mascot"
-                  className={`pass-mascot${
-                    pass.personalityId === "the-never-settler"
+                  alt=""
+                  className={`pass-mascot pass-mascot-featured${
+                    personalityId === "the-never-settler"
                       ? " is-never-settler"
                       : ""
                   }`}
@@ -884,112 +854,87 @@ export default function GradRightPass({
                 />
               </div>
 
-              <div className="pass-details">
-                <div className="pass-detail-row">
-                  <span className="pass-detail-label">Name</span>
-                  <p
-                    className="pass-detail-value is-name"
-                    title={pass.name || undefined}
-                  >
-                    <span className="pass-detail-clamp">{pass.name}</span>
-                  </p>
-                  <span className="pass-name-line" aria-hidden="true" />
-                </div>
-                <div className="pass-detail-pair">
-                  <div className="pass-detail-row">
-                    <span className="pass-detail-label">Mission</span>
-                    <p
-                      className="pass-detail-value is-mission"
-                      title={pass.mission || undefined}
+              <section
+                className="pass-section pass-section-advice pass-section-advice-roomy"
+                aria-label="Better advice"
+              >
+                <p className="pass-opener">{cardCopy.opener}</p>
+                <ol className="pass-advice-list">
+                  {adviceSteps.map((step, index) => (
+                    <li
+                      key={`${index}-${step}`}
+                      className={`pass-advice-item${index === 0 ? " is-active" : ""}`}
                     >
-                      <span className="pass-detail-clamp">{pass.mission}</span>
-                    </p>
-                  </div>
-                  <div className="pass-detail-row">
-                    <span className="pass-detail-label">Match</span>
-                    <p
-                      className="pass-detail-value is-match"
-                      title={pass.match || undefined}
-                    >
-                      <span className="pass-detail-clamp">{pass.match}</span>
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pass-pills">
-                {traits.map((trait) => (
-                  <span key={trait.id} className="pass-pill">
-                    <TraitIcon type={trait.icon} />
-                    <span>{trait.label}</span>
-                  </span>
-                ))}
-              </div>
-
-              <p className="pass-footer-note">
-                Screenshot this. You will need it later.
-              </p>
+                      <div className="pass-advice-rail" aria-hidden="true">
+                        <span className="pass-advice-index">{index + 1}</span>
+                        <span className="pass-advice-stem" />
+                      </div>
+                      <div className="pass-advice-copy">
+                        <p className="pass-advice-good">{step}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <p className="pass-closer">{cardCopy.keepsake}</p>
+                <p className="pass-issued">{issuedLabel}</p>
+              </section>
             </div>
           </article>
         </div>
       </div>
 
+          <div className="pass-actions" data-export-exclude="">
+            <div className="pass-actions-row">
+              <a
+                href={appStoreUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pass-primary"
+                data-track="bad_advice_download_click"
+                onClick={handleDownloadClick}
+              >
+                Download the App
+              </a>
+              <button
+                type="button"
+                className="pass-share"
+                onClick={openShareSheet}
+                aria-label="Share my card"
+                title="Share my card"
+                aria-haspopup="dialog"
+                aria-expanded={shareOpen}
+              >
+                <svg
+                  className="pass-share-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 3v11"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="m8.5 6.5 3.5-3.5 3.5 3.5"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M5 13v5.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V13"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-
-      <div
-        className="pass-actions"
-        data-export-exclude=""
-        ref={actionsRef}
-        style={{ paddingTop: ctaPadTop }}
-      >
-        <a
-          href={appStoreUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="pass-primary"
-          data-track="bad_advice_download_click"
-          onClick={handleDownloadClick}
-        >
-          Download the App
-        </a>
-        <button
-          type="button"
-          className="pass-share"
-          onClick={openShareSheet}
-          aria-label="Share my card"
-          title="Share my card"
-          aria-haspopup="dialog"
-          aria-expanded={shareOpen}
-        >
-          <svg
-            className="pass-share-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M12 3v11"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-            />
-            <path
-              d="m8.5 6.5 3.5-3.5 3.5 3.5"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M5 13v5.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V13"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
       </div>
 
       {shareOpen ? (
@@ -1163,11 +1108,3 @@ function ShareGlyph({
   );
 }
 
-function splitTitle(title: string): string[] {
-  const cleaned = title.replace(/^\s*the\s+/i, "").trim();
-  const parts = cleaned.split(/\s+/);
-  if (parts.length <= 1) return [cleaned];
-  if (parts.length === 2) return parts;
-  const mid = Math.ceil(parts.length / 2);
-  return [parts.slice(0, mid).join(" "), parts.slice(mid).join(" ")];
-}

@@ -1,9 +1,11 @@
 "use client";
 
+import type { AdviceChoice } from "@/lib/quiz-prompt-inputs";
+
 interface FunnyAdviceProps {
   headline: string;
   advice: string;
-  onShowRealAdvice: () => void;
+  onShowRealAdvice: (choice: AdviceChoice) => void;
   isLoadingRecommendations: boolean;
 }
 
@@ -30,15 +32,26 @@ export default function FunnyAdvice({
             Sounds terrible, right? I know.
           </p>
 
-          <button
-            onClick={onShowRealAdvice}
-            disabled={isLoadingRecommendations}
-            className="btn-accent disabled:opacity-60"
-          >
-            {isLoadingRecommendations
-              ? "Please wait..."
-              : "See my report card"}
-          </button>
+          <div className="advice-cta-stack">
+            <button
+              type="button"
+              onClick={() => onShowRealAdvice("wants_better")}
+              disabled={isLoadingRecommendations}
+              className="btn-accent disabled:opacity-60"
+            >
+              {isLoadingRecommendations
+                ? "Please wait..."
+                : "See my report card"}
+            </button>
+            <button
+              type="button"
+              onClick={() => onShowRealAdvice("satisfied")}
+              disabled={isLoadingRecommendations}
+              className="btn-text-cta"
+            >
+              Yes Satisfied !
+            </button>
+          </div>
         </div>
       </div>
     </div>
