@@ -863,7 +863,7 @@ export default function GradRightPass({
                   {adviceSteps.map((step, index) => (
                     <li
                       key={`${index}-${step}`}
-                      className={`pass-advice-item${index === 0 ? " is-active" : ""}`}
+                      className="pass-advice-item"
                     >
                       <div className="pass-advice-rail" aria-hidden="true">
                         <span className="pass-advice-index">{index + 1}</span>

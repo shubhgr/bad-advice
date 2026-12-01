@@ -544,18 +544,19 @@
 
 .pass-section-advice-roomy {
   flex: 1 1 auto;
-  gap: 12px;
-  padding-block: 10px 4px;
+  gap: 16px;
+  padding-block: 12px 6px;
   min-height: 0;
 }
 
 .pass-opener {
-  margin: 0 0 4px;
+  margin: 0 0 2px;
   font-family: var(--pass-sans);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.4;
-  color: var(--ink-100);
+  color: var(--ink-200);
+  opacity: 0.72;
   text-align: start;
   text-wrap: pretty;
 }
@@ -564,7 +565,7 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin: 0;
+  margin: 2px 0 0;
   padding: 0;
   list-style: none;
   flex: 1 1 auto;
@@ -572,7 +573,7 @@
 
 .pass-advice-item {
   display: grid;
-  grid-template-columns: 14px minmax(0, 1fr);
+  grid-template-columns: 18px minmax(0, 1fr);
   column-gap: 12px;
   align-items: stretch;
   min-width: 0;
@@ -594,40 +595,63 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(198, 170, 255, 0.55);
+  background: rgba(148, 97, 253, 0.18);
   font-family: var(--pass-sans);
   font-size: 10px;
   font-weight: 600;
   line-height: 1;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(232, 220, 255, 0.88);
 }
 
-.pass-advice-item.is-active .pass-advice-index {
+/* 1 brightest → 3 softest purple rail */
+.pass-advice-item:nth-child(1) .pass-advice-index {
   border-color: rgba(232, 220, 255, 0.95);
-  background: rgba(232, 220, 255, 0.16);
+  background: rgba(190, 153, 255, 0.32);
   color: #fff;
-  box-shadow: 0 0 10px rgba(190, 153, 255, 0.35);
+  box-shadow: 0 0 12px rgba(190, 153, 255, 0.45);
+}
+
+.pass-advice-item:nth-child(2) .pass-advice-index {
+  border-color: rgba(198, 170, 255, 0.7);
+  background: rgba(148, 97, 253, 0.2);
+  color: rgba(232, 220, 255, 0.92);
+  box-shadow: 0 0 8px rgba(190, 153, 255, 0.22);
+}
+
+.pass-advice-item:nth-child(3) .pass-advice-index {
+  border-color: rgba(198, 170, 255, 0.42);
+  background: rgba(148, 97, 253, 0.1);
+  color: rgba(220, 200, 255, 0.72);
+  box-shadow: none;
 }
 
 .pass-advice-stem {
   flex: 1 1 auto;
   width: 2px;
-  min-height: 18px;
+  min-height: 22px;
   margin-block-start: 6px;
   border-radius: 999px;
   background: linear-gradient(
     180deg,
-    rgba(198, 170, 255, 0.55) 0%,
-    rgba(198, 170, 255, 0.18) 100%
+    rgba(198, 170, 255, 0.45) 0%,
+    rgba(198, 170, 255, 0.16) 100%
   );
 }
 
-.pass-advice-item.is-active .pass-advice-stem {
+.pass-advice-item:nth-child(1) .pass-advice-stem {
   background: linear-gradient(
     180deg,
-    rgba(232, 220, 255, 0.85) 0%,
-    rgba(198, 170, 255, 0.22) 100%
+    rgba(232, 220, 255, 0.9) 0%,
+    rgba(198, 170, 255, 0.4) 100%
+  );
+}
+
+.pass-advice-item:nth-child(2) .pass-advice-stem {
+  background: linear-gradient(
+    180deg,
+    rgba(198, 170, 255, 0.5) 0%,
+    rgba(198, 170, 255, 0.18) 100%
   );
 }
 
@@ -640,11 +664,11 @@
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  padding-block-end: 18px;
+  padding-block-end: 22px;
 }
 
 .pass-advice-item:last-child .pass-advice-copy {
-  padding-block-end: 0;
+  padding-block-end: 4px;
 }
 
 .pass-advice-good {
@@ -652,7 +676,7 @@
   font-family: var(--pass-sans);
   font-size: 17px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
   letter-spacing: -1px;
   color: var(--ink-100);
   text-align: start;
@@ -660,15 +684,15 @@
 }
 
 .pass-closer {
-  margin: 4px 0 0;
+  margin: 8px 0 0;
   font-family: var(--pass-sans);
   font-size: 14px;
   font-weight: 500;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.4;
   letter-spacing: -0.5px;
   color: var(--ink-200);
-  opacity: 1;
+  opacity: 0.72;
   text-align: start;
 }
 
